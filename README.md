@@ -245,9 +245,10 @@ URL=https://raw.githubusercontent.com/rbx-dev-tools/rbx-luau-props/main/generate
 curl -fsSL "$URL" -o src/shared/UiProps.luau
 ```
 
-There are no release tags. Swap `main` for a commit SHA to pin an older set,
-though there is rarely a reason to: your experience runs on whatever Roblox
-shipped today.
+Every refresh merged into `main` is tagged after the engine release it was
+compiled from, `roblox-<version>`, with a release listing the properties it
+added and removed. Swap `main` for a tag to pin a set, though there is rarely a
+reason to: your experience runs on whatever Roblox shipped today.
 
 `generated/manifest.json` records the engine release and the digests, so a copy
 found in a project can be traced back to what produced it.

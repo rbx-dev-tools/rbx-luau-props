@@ -92,17 +92,31 @@ jobs:
         run: |
           set -euo pipefail
           base="$GITHUB_REF_NAME"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git switch -c "track/$VERSION"
-          git add vendor generated
-          git commit -m "chore: refetch the API dump for Roblox $VERSION and recompile"
-          git push --set-upstream origin "track/$VERSION"
+          # The app signs what it prepares; without it, the Actions bot does.
+          if [ "$HAS_APP" = "true" ]; then
+            git config user.name "rbx-maintenance-bot[bot]"
+            git config user.email "363932169+rbx-maintenance-bot[bot]@users.noreply.github.com"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          fi
 
           # Property lines only, so the summary reads as what changed for a
           # consumer rather than as a file diff.
           added=$(git diff "origin/$base" -- generated/UiProps.luau | grep -c '^+\s*[A-Za-z]' || true)
           removed=$(git diff "origin/$base" -- generated/UiProps.luau | grep -c '^-\s*[A-Za-z]' || true)
+
+          title="chore(dump): refetch the API dump for Roblox $VERSION"
+          git switch -c "track/$VERSION"
+          git add vendor generated
+          git commit -F - <<EOF
+          $title
+
+          Roblox is deploying $VERSION. The types were recompiled from its
+          API dump: $added property lines added, $removed removed in
+          generated/UiProps.luau.
+          EOF
+          git push --set-upstream origin "track/$VERSION"
 
           {
             echo "Roblox is deploying \`$VERSION\`, and the UI surface moved with it."
@@ -130,14 +144,14 @@ jobs:
             fi
           } > "$RUNNER_TEMP/body.md"
 
-          title="Roblox $VERSION moves the UI surface"
           if [ "$HAS_APP" != "true" ]; then
             echo "**Open the pull request:** https://github.com/$GITHUB_REPOSITORY/compare/$base...track/$VERSION?expand=1" >> "$RUNNER_TEMP/body.md"
             gh issue create --title "$title" --body-file "$RUNNER_TEMP/body.md"
             exit 0
           fi
 
-          url=$(gh pr create --base "$base" --head "track/$VERSION" --title "$title" --body-file "$RUNNER_TEMP/body.md")
+          url=$(gh pr create --base "$base" --head "track/$VERSION" --title "$title" \
+            --body-file "$RUNNER_TEMP/body.md" --label dependencies --label api-drift)
           echo "$url"
           # `main` publishes: consumers read the files straight off it. Only a
           # change that removes nothing goes out without a person reading it.
