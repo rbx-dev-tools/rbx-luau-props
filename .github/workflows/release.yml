@@ -49,6 +49,7 @@ jobs:
           # refresh before this one: the last commit that moved the manifest.
           previous=$(git describe --tags --abbrev=0 --match 'roblox-*' HEAD^ 2>/dev/null ||
             git log -2 --format=%h -- generated/manifest.json | tail -1)
+          since=$(git show "$previous:generated/manifest.json" | jq -r .roblox_version)
           diff=$(git diff "$previous" HEAD -- generated/UiProps.luau)
           added=$(grep -c '^+\s*[A-Za-z]' <<<"$diff" || true)
           removed=$(grep -c '^-\s*[A-Za-z]' <<<"$diff" || true)
@@ -56,7 +57,7 @@ jobs:
           {
             echo "Types compiled from the API dump of Roblox \`$version\`."
             echo
-            echo "\`$added\` property lines added, \`$removed\` removed since \`$previous\`."
+            echo "\`$added\` property lines added, \`$removed\` removed since Roblox \`$since\`."
             echo
             echo '```diff'
             grep -E '^[+-]\s*[A-Za-z]|^[+-]export' <<<"$diff" | head -80 || true
