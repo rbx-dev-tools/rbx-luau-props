@@ -1,0 +1,77 @@
+name: Release
+
+# Tags every refresh that reaches `main` after the engine release it was
+# compiled from, and publishes a release listing the properties it added and
+# removed. Consumers read the files straight off a ref, so the tag is what lets
+# them pin a set by name rather than by commit SHA.
+#
+# A merge of the weekly pull request starts this run: auto-merge acts with the
+# app's identity, and unlike GITHUB_TOKEN an app does trigger workflows.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - generated/manifest.json
+  # For a refresh merged before this workflow existed, or a run that failed.
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Tag and publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          version=$(jq -r .roblox_version generated/manifest.json)
+          tag="roblox-$version"
+
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            echo "$tag already exists"
+            exit 0
+          fi
+
+          # Against the previous release, or before there is one, against the
+          # refresh before this one: the last commit that moved the manifest.
+          previous=$(git describe --tags --abbrev=0 --match 'roblox-*' HEAD^ 2>/dev/null ||
+            git log -2 --format=%h -- generated/manifest.json | tail -1)
+          diff=$(git diff "$previous" HEAD -- generated/UiProps.luau)
+          added=$(grep -c '^+\s*[A-Za-z]' <<<"$diff" || true)
+          removed=$(grep -c '^-\s*[A-Za-z]' <<<"$diff" || true)
+
+          {
+            echo "Types compiled from the API dump of Roblox \`$version\`."
+            echo
+            echo "\`$added\` property lines added, \`$removed\` removed since \`$previous\`."
+            echo
+            echo '```diff'
+            grep -E '^[+-]\s*[A-Za-z]|^[+-]export' <<<"$diff" | head -80 || true
+            echo '```'
+            echo
+            echo "Pin this set:"
+            echo
+            echo '```sh'
+            echo "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$tag/generated/UiProps.luau"
+            echo "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$tag/generated/StyleRuleProps.luau"
+            echo '```'
+          } > "$RUNNER_TEMP/notes.md"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$tag" -m "$tag"
+          git push origin "$tag"
+          gh release create "$tag" --title "Roblox $version" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag
