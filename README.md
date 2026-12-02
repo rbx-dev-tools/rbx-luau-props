@@ -5,7 +5,7 @@ rather than written by hand.
 
 Two files, one derivation. They differ only in who is going to write the table.
 
-**`UiProps.luau`** — one type per class, for a React `createElement` call:
+**`UiProps.luau`**: one type per class, for a React `createElement` call:
 
 ```lua
 local UiProps = require(ReplicatedStorage.Libraries.UiProps)
@@ -21,7 +21,7 @@ local function Card(props: { title: string, native: UiProps.Frame? })
 end
 ```
 
-**`StyleRuleProps.luau`** — one flat type, for a `StyleRule`:
+**`StyleRuleProps.luau`**: one flat type, for a `StyleRule`:
 
 ```lua
 local StyleRuleProps = require(ReplicatedStorage.Libraries.StyleRuleProps)
@@ -37,7 +37,7 @@ local rule: StyleRuleProps.StyleRuleProps = {
 
 A `StyleRule` names what it paints with a selector *string*, so no type can know
 which class a rule targets: the flat union over the whole surface is the only
-shape available. It closes with `[string]: nil`, which is the point — measured
+shape available. It closes with `[string]: nil`, which is the point: measured
 against Studio, `SetProperties` accepts an unknown property name with no error
 and no warning, and `GetProperties` shows it is stored. Nothing below the type
 catches a typo, not the call, not the paint, and not a diff, since a rule's
@@ -144,7 +144,7 @@ The capability gate is narrower than it first looks, and deliberately so.
 `Capabilities` describes Roblox's *sandboxing* system: it names the capability a
 script must hold, and a script outside a sandboxed container holds every
 ordinary one. Treating any non-empty `Write` list as a gate was too strict, and
-`StyleRule.Priority` is the counter-example — it carries `Write: ["UI"]`, and it
+`StyleRule.Priority` is the counter-example: it carries `Write: ["UI"]`, and it
 is assigned by working code. Only `CapabilityControl` really blocks, because it
 governs the sandbox itself; the two properties carrying it are the two that have
 no business in a props table anyway.
@@ -195,7 +195,7 @@ excess-property check of its own. Every property you do declare is still checked
 as it was.
 
 `StyleRuleProps.luau` ends with `[string]: nil`, which is the check React cannot
-have — a misspelled property becomes a type error. A `StyleRule` table carries
+have: a misspelled property becomes a type error. A `StyleRule` table carries
 no non-string markers, so nothing stands in the way.
 
 Two consequences follow from the strict form, both measured rather than assumed:
@@ -228,9 +228,10 @@ rather than failed, because it usually means nothing. Over six Roblox releases
 the UI surface gained one class and three properties.
 
 A weekly job does this unattended and stays quiet unless the **types** change,
-which is the only event worth a notification. When they do, it pushes a branch
-and opens an issue carrying the property diff, leaving the pull request to a
-human. Its schedule is read off Roblox's own deployment history rather than
+which is the only event worth a notification. When they do, it opens a pull
+request carrying the property diff. One that only adds properties merges itself
+once CI passes; one that removes any waits for a person, since a removed
+property can break code that compiled before. Its schedule is read off Roblox's own deployment history rather than
 guessed; the reasoning is in the workflow.
 
 ## Getting the file into a project
