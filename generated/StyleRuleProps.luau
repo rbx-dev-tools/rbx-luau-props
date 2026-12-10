@@ -146,6 +146,7 @@ export type StyleRuleProps = {
 	Inset: (boolean | Token)?,
 	Interactable: (boolean | Token)?,
 	InternalVideoUsage: (Enum.InternalVideoUsage | Token)?, -- hidden
+	InternalVideoUsageLabel: string?, -- hidden
 	ItemLineAlignment: (Enum.ItemLineAlignment | Token)?, -- on UIFlexItem, UIListLayout
 	LayoutOrder: (number | Token)?,
 	LightColor: (Color3 | Token)?,
@@ -224,6 +225,7 @@ export type StyleRuleProps = {
 	SelectionModeRotateSpeed: (number | Token)?,
 	SelectionOrder: (number | Token)?,
 	SelectionStart: (number | Token)?,
+	ShowAvatars: (boolean | Token)?,
 	ShowBehindParent: (boolean | Token)?,
 	ShowNativeInput: (boolean | Token)?,
 	ShrinkRatio: (number | Token)?,
@@ -418,6 +420,7 @@ export type StyleRuleTransition = {
 	Inset: TweenInfo?,
 	Interactable: TweenInfo?,
 	InternalVideoUsage: TweenInfo?,
+	InternalVideoUsageLabel: TweenInfo?,
 	ItemLineAlignment: TweenInfo?,
 	LayoutOrder: TweenInfo?,
 	LightColor: TweenInfo?,
@@ -496,6 +499,7 @@ export type StyleRuleTransition = {
 	SelectionModeRotateSpeed: TweenInfo?,
 	SelectionOrder: TweenInfo?,
 	SelectionStart: TweenInfo?,
+	ShowAvatars: TweenInfo?,
 	ShowBehindParent: TweenInfo?,
 	ShowNativeInput: TweenInfo?,
 	ShrinkRatio: TweenInfo?,

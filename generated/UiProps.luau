@@ -732,6 +732,7 @@ export type TextButton = {
 export type TextChannelWindow = {
 	-- TextChannelWindow
 	FontFace: Font? | React.Binding<Font>?,
+	ShowAvatars: boolean? | React.Binding<boolean>?,
 	Target: TextChannel? | React.Binding<TextChannel>?,
 	UseDefaultFont: boolean? | React.Binding<boolean>?,
 
@@ -1180,6 +1181,7 @@ export type VideoDisplay = {
 export type VideoFrame = {
 	-- VideoFrame
 	InternalVideoUsage: Enum.InternalVideoUsage? | React.Binding<Enum.InternalVideoUsage>?, -- hidden
+	InternalVideoUsageLabel: string? | React.Binding<string>?, -- hidden
 	Looped: boolean? | React.Binding<boolean>?,
 	MaximumResolution: Enum.VideoSampleSize? | React.Binding<Enum.VideoSampleSize>?, -- hidden
 	Playing: boolean? | React.Binding<boolean>?,
