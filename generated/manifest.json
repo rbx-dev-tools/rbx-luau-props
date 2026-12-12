@@ -2,11 +2,11 @@
   "roblox_version": "0.750.0.7502041",
   "roblox_upload": "version-1c723b482cbb4ba4",
   "dump_sha256": "24c31b212c881c553e1ec0a7250d330a78860cd53d5520551e23ade3b5ac7474",
-  "types_sha256": "028616cffc207c4093504009763e0931378585685c0ebdaa78bb9d0a0c51f0b4",
+  "types_sha256": "ed3049c708184187ac191c03c827e17b29c80c185c125f363d45b39e6cb938e0",
   "classes": 35,
   "properties": 892,
   "skipped_deprecated": 121,
-  "style_sha256": "70915d9648e58ece7baf8458910ec6f2dca6e950c48cbf2c248e3999ea3a729e",
+  "style_sha256": "837d69ae2fcfa1d39414eb7f26dad0b3fd8e219ac6df0ec291faa63eedda4784",
   "style_properties": 240,
   "style_modifiers": 16
 }
